@@ -1,0 +1,38 @@
+name: Virtuel - surveillance seconde
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: Duree du creneau en minutes
+        default: "15"
+  schedule:
+    # Un creneau dure 15 min et repart toutes les 10 min : deux veilleurs se
+    # chevauchent, un bail cote application designe celui qui releve.
+    - cron: "*/10 * * * *"
+
+concurrency:
+  group: virtuel-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Veille
+        run: node .github/scripts/live.mjs
+        env:
+          APP_URL: https://al-ve-pro.base44.app
+          CRON_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          VIRTUAL_COOKIE: ${{ secrets.VIRTUAL_COOKIE }}
+          VIRTUAL_XHD: ${{ secrets.VIRTUAL_XHD }}
+          DURATION_MINUTES: ${{ github.event.inputs.duration || '15' }}
+          POLL_MS: "2000"
+          TICK_MS: "10000"
