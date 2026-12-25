@@ -13,7 +13,9 @@ on:
 
 concurrency:
   group: virtuel-live
-  cancel-in-progress: false
+  # Un seul créneau en attente : le compte GitHub est déjà occupé par les
+  # scanners d'arbitrage, inutile d'empiler des runs qui ne démarreront pas.
+  cancel-in-progress: true
 
 jobs:
   live:
